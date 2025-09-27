@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__ctedp6__do_dis",
+      "mcp__ctedp6__do_ide",
+      "Bash(mkdir:*)",
+      "mcp__ctedp6__do_pla",
+      "mcp__ctedp6__do_bld"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

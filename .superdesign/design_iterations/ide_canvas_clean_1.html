@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clean Canvas Sticker Click - Design Concept 3B</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .title {
+            color: #06b6d4;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+
+        .status {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9em;
+        }
+
+        .status-item {
+            color: #94a3b8;
+        }
+
+        .status-value {
+            color: #06b6d4;
+            font-weight: 600;
+        }
+
+        .container {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .canvas-section {
+            flex: 1;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #334155;
+        }
+
+        .canvas-container {
+            position: relative;
+            border: 2px solid #475569;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #ffffff;
+            transition: border-color 0.3s ease;
+        }
+
+        .canvas-container:hover {
+            border-color: #06b6d4;
+        }
+
+        #stickerCanvas {
+            display: block;
+            cursor: crosshair;
+        }
+
+        .instructions-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 23, 42, 0.95);
+            color: #e2e8f0;
+            padding: 20px 30px;
+            border-radius: 8px;
+            text-align: center;
+            pointer-events: none;
+            border: 1px solid #06b6d4;
+            backdrop-filter: blur(5px);
+        }
+
+        .sidebar {
+            width: 220px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #334155;
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            color: #06b6d4;
+            margin-bottom: 15px;
+            font-size: 1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .next-sticker-preview {
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .sticker-display {
+            font-size: 3em;
+            margin: 10px 0;
+        }
+
+        .sticker-label {
+            color: #94a3b8;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .info-row {
+            background: rgba(71, 85, 105, 0.3);
+            border-radius: 6px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+        }
+
+        .info-label {
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-size: 0.75em;
+            letter-spacing: 1px;
+        }
+
+        .info-value {
+            color: #06b6d4;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                padding: 15px;
+            }
+
+            .sidebar {
+                width: 100%;
+                order: -1;
+            }
+
+            #stickerCanvas {
+                width: 100% !important;
+                height: auto !important;
+            }
+
+            .header {
+                padding: 15px 20px;
+            }
+
+            .status {
+                font-size: 0.8em;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">canvas.sticker_app</div>
+        <div class="status">
+            <div class="status-item">engine: <span class="status-value">canvas2d</span></div>
+            <div class="status-item">clicks: <span class="status-value" id="header-clicks">0</span></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="canvas-section">
+            <div class="canvas-container">
+                <canvas id="stickerCanvas" width="700" height="450"></canvas>
+                <div id="instructions" class="instructions-overlay">
+                    <div>Click canvas to place sticker</div>
+                    <div style="margin-top: 8px; font-size: 0.85em; color: #94a3b8;">High-performance rendering</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <h3>Next</h3>
+            <div class="next-sticker-preview">
+                <div id="next-sticker" class="sticker-display">🐱</div>
+                <div class="sticker-label">Ready to place</div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-row">
+                    <span class="info-label">Total</span>
+                    <span class="info-value" id="total-count">0</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Cycle</span>
+                    <span class="info-value" id="cycle-count">1</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">FPS</span>
+                    <span class="info-value">60</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('stickerCanvas');
+        const ctx = canvas.getContext('2d');
+        const instructions = document.getElementById('instructions');
+        const nextStickerEl = document.getElementById('next-sticker');
+        const totalCountEl = document.getElementById('total-count');
+        const cycleCountEl = document.getElementById('cycle-count');
+        const headerClicksEl = document.getElementById('header-clicks');
+
+        const stickers = ['🐱', '🍕', '🚀', '🌸'];
+        let currentSticker = 0;
+        let totalClicks = 0;
+        let firstClick = true;
+        let placedStickers = [];
+
+        // High-DPI canvas setup
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = 700 * dpr;
+        canvas.height = 450 * dpr;
+        canvas.style.width = '700px';
+        canvas.style.height = '450px';
+        ctx.scale(dpr, dpr);
+
+        function updateCounters() {
+            totalCountEl.textContent = totalClicks;
+            headerClicksEl.textContent = totalClicks;
+            cycleCountEl.textContent = Math.floor(totalClicks / 4) + 1;
+            nextStickerEl.textContent = stickers[currentSticker];
+        }
+
+        function drawSticker(x, y, emoji, scale = 1) {
+            ctx.font = `${35 * scale}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Simple shadow
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
+            ctx.shadowBlur = 3;
+            ctx.shadowOffsetX = 1;
+            ctx.shadowOffsetY = 1;
+
+            ctx.fillText(emoji, x, y);
+
+            // Reset shadow
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+        }
+
+        function redrawCanvas() {
+            ctx.clearRect(0, 0, 700, 450);
+            placedStickers.forEach(sticker => {
+                drawSticker(sticker.x, sticker.y, sticker.emoji, sticker.scale);
+            });
+        }
+
+        function animateSticker(x, y, emoji) {
+            const sticker = { x, y, emoji, scale: 0 };
+            placedStickers.push(sticker);
+
+            let startTime = performance.now();
+            const duration = 250;
+
+            function animate(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                sticker.scale = progress * (1 + 0.2 * Math.sin(progress * Math.PI));
+
+                redrawCanvas();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    sticker.scale = 1;
+                    redrawCanvas();
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (700 / rect.width);
+            const y = (e.clientY - rect.top) * (450 / rect.height);
+
+            if (firstClick) {
+                instructions.style.opacity = '0';
+                instructions.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => instructions.remove(), 300);
+                firstClick = false;
+            }
+
+            animateSticker(x, y, stickers[currentSticker]);
+
+            totalClicks++;
+            currentSticker = (currentSticker + 1) % stickers.length;
+
+            updateCounters();
+        });
+
+        // Initial setup
+        updateCounters();
+        redrawCanvas();
+    </script>
+</body>
+</html>

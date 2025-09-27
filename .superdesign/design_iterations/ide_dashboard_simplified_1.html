@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simplified Dashboard Sticker Click - Design Concept 2B</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(30, 58, 138, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 25px 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header h1 {
+            color: #60a5fa;
+            font-size: 2.2em;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            padding: 30px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .sidebar {
+            background: rgba(30, 58, 138, 0.6);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            padding: 25px;
+            height: fit-content;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        .sidebar h3 {
+            color: #60a5fa;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            text-align: center;
+        }
+
+        .next-sticker-display {
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            border: 2px solid rgba(96, 165, 250, 0.3);
+            margin-bottom: 25px;
+        }
+
+        .sticker-large {
+            font-size: 4em;
+            margin: 15px 0;
+            animation: stickerFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes stickerFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .sticker-name {
+            color: #94a3b8;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .simple-counter {
+            background: rgba(55, 48, 163, 0.4);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .counter-number {
+            font-size: 2.5em;
+            color: #60a5fa;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .counter-label {
+            color: #cbd5e1;
+            font-size: 0.9em;
+        }
+
+        .main-content {
+            background: rgba(30, 58, 138, 0.6);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        .playground {
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 16px;
+            position: relative;
+            cursor: pointer;
+            border: 3px solid rgba(96, 165, 250, 0.3);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .playground::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(96, 165, 250, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .playground:hover {
+            border-color: #60a5fa;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(96, 165, 250, 0.3);
+        }
+
+        .playground:hover::before {
+            opacity: 1;
+        }
+
+        .instructions {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(30, 58, 138, 0.95);
+            color: #e2e8f0;
+            padding: 25px 35px;
+            border-radius: 16px;
+            font-size: 1.2em;
+            text-align: center;
+            pointer-events: none;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(96, 165, 250, 0.4);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .sticker {
+            position: absolute;
+            font-size: 2.8em;
+            user-select: none;
+            pointer-events: none;
+            animation: stickerPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform: translate(-50%, -50%);
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));
+        }
+
+        @keyframes stickerPop {
+            0% {
+                transform: translate(-50%, -50%) scale(0) rotate(-90deg);
+                opacity: 0;
+            }
+            70% {
+                transform: translate(-50%, -50%) scale(1.2) rotate(10deg);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .header {
+                padding: 20px 25px;
+            }
+
+            .playground {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎨 Sticker Studio</h1>
+    </div>
+
+    <div class="dashboard">
+        <div class="sidebar">
+            <h3>Next Up</h3>
+            <div class="next-sticker-display">
+                <div id="next-sticker" class="sticker-large">🐱</div>
+                <div id="sticker-name" class="sticker-name">Cat</div>
+            </div>
+
+            <div class="simple-counter">
+                <div id="total-clicks" class="counter-number">0</div>
+                <div class="counter-label">Total Clicks</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div id="playground" class="playground">
+                <div id="instructions" class="instructions">
+                    🎯 Click anywhere to place stickers!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const playground = document.getElementById('playground');
+        const instructions = document.getElementById('instructions');
+        const nextStickerEl = document.getElementById('next-sticker');
+        const stickerNameEl = document.getElementById('sticker-name');
+        const totalClicksEl = document.getElementById('total-clicks');
+
+        const stickers = [
+            { emoji: '🐱', name: 'Cat' },
+            { emoji: '🍕', name: 'Pizza' },
+            { emoji: '🚀', name: 'Rocket' },
+            { emoji: '🌸', name: 'Flower' }
+        ];
+
+        let currentSticker = 0;
+        let totalClicks = 0;
+        let firstClick = true;
+
+        function updateDisplay() {
+            const current = stickers[currentSticker];
+            nextStickerEl.textContent = current.emoji;
+            stickerNameEl.textContent = current.name;
+            totalClicksEl.textContent = totalClicks;
+        }
+
+        playground.addEventListener('click', (e) => {
+            const rect = playground.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            if (firstClick) {
+                instructions.style.opacity = '0';
+                instructions.style.transform = 'translate(-50%, -50%) scale(0.9)';
+                setTimeout(() => instructions.remove(), 300);
+                firstClick = false;
+            }
+
+            const stickerEl = document.createElement('div');
+            stickerEl.className = 'sticker';
+            stickerEl.textContent = stickers[currentSticker].emoji;
+            stickerEl.style.left = x + 'px';
+            stickerEl.style.top = y + 'px';
+
+            playground.appendChild(stickerEl);
+
+            totalClicks++;
+            currentSticker = (currentSticker + 1) % stickers.length;
+
+            updateDisplay();
+        });
+
+        updateDisplay();
+    </script>
+</body>
+</html>

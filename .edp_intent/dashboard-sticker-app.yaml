@@ -1,0 +1,84 @@
+version: "1.0.0"
+generatedBy: "edp-6-mcp"
+timestamp: "2025-09-27T11:53:00Z"
+originalIntent: "do pla option 2 - referring to Option 2B: Simplified Dashboard sticker click website from the IDEATE phase"
+scope:
+  allowedPaths:
+    - "index.html"
+    - "styles.css"
+    - "script.js"
+  forbiddenPaths:
+    - ".git/*"
+    - ".claude/*"
+    - ".superdesign/*"
+    - "mcp.json"
+    - "prd.md"
+  newFiles:
+    - "index.html"
+    - "styles.css"
+    - "script.js"
+apiContracts:
+  - name: "updateDisplay"
+    type: "function"
+    params: []
+    returns: "void"
+    required: true
+  - name: "playground click handler"
+    type: "function"
+    params:
+      - name: "event"
+        type: "MouseEvent"
+    returns: "void"
+    required: true
+  - name: "sticker animation"
+    type: "function"
+    params:
+      - name: "x"
+        type: "number"
+      - name: "y"
+        type: "number"
+    returns: "void"
+    required: true
+acceptanceCriteria:
+  - id: "AC-001"
+    description: "White playground area displays with instructions"
+    given: "User loads the page"
+    when: "Page renders"
+    then: "Large white box with instructions text is visible"
+  - id: "AC-002"
+    description: "Click places sticker at exact location"
+    given: "Playground is displayed"
+    when: "User clicks inside playground"
+    then: "Sticker appears at clicked coordinates"
+  - id: "AC-003"
+    description: "Instructions disappear after first click"
+    given: "Instructions are visible"
+    when: "User clicks for the first time"
+    then: "Instructions fade out and are removed"
+  - id: "AC-004"
+    description: "Stickers cycle through 4 types in order"
+    given: "User has clicked multiple times"
+    when: "Each click occurs"
+    then: "Stickers appear in order: 🐱 → 🍕 → 🚀 → 🌸 → repeat"
+  - id: "AC-005"
+    description: "Next sticker preview updates correctly"
+    given: "Sidebar shows next sticker"
+    when: "User clicks to place sticker"
+    then: "Next sticker preview updates to show upcoming sticker type"
+  - id: "AC-006"
+    description: "Total click counter increments"
+    given: "Counter shows current total"
+    when: "User clicks to place sticker"
+    then: "Counter increments by 1"
+nonGoals:
+  - "Individual sticker type counting analytics"
+  - "Sticker removal or editing functionality"
+  - "Data persistence across page reloads"
+  - "Backend integration or API calls"
+  - "User authentication or sessions"
+  - "Mobile-specific optimizations beyond responsive CSS"
+complexityBudget:
+  maxNewFunctions: 5
+  maxNewFiles: 3
+  maxLinesOfCode: 300
+  maxDependencies: 0

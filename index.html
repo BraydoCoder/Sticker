@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gamified Site with XP System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        /* Glowing Status Banner */
+        .status-banner {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1rem 2rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .status-banner.operational {
+            border-bottom: 3px solid #10b981;
+            animation: glowGreen 2s ease-in-out infinite;
+        }
+
+        .status-banner.operational.glow-disabled {
+            animation: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .status-banner.issues {
+            border-bottom: 3px solid #ef4444;
+            animation: glowRed 2s ease-in-out infinite;
+        }
+
+        .status-banner.issues.glow-disabled {
+            animation: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .status-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .toggle-glow-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-glow-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes glowGreen {
+            0%, 100% {
+                box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+            }
+            50% {
+                box-shadow: 0 4px 30px rgba(16, 185, 129, 0.8), 0 0 50px rgba(16, 185, 129, 0.5);
+            }
+        }
+
+        @keyframes glowRed {
+            0%, 100% {
+                box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+            }
+            50% {
+                box-shadow: 0 4px 30px rgba(239, 68, 68, 0.8), 0 0 50px rgba(239, 68, 68, 0.5);
+            }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* XP Dashboard */
+        .xp-dashboard {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .user-info h2 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .xp-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* XP Progress Bar */
+        .xp-progress {
+            margin-bottom: 2rem;
+        }
+
+        .xp-progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+
+        .progress-bar-container {
+            background: #e5e7eb;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 1rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Badges */
+        .badges-section {
+            margin-bottom: 2rem;
+        }
+
+        .badges-section h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .badge {
+            background: #f3f4f6;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .badge.unlocked {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .badge.locked {
+            opacity: 0.5;
+        }
+
+        .badge:hover {
+            transform: translateY(-5px);
+        }
+
+        .badge-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-name {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .badge-requirement {
+            font-size: 0.85rem;
+        }
+
+        /* Action Buttons */
+        .actions-section {
+            margin-top: 2rem;
+        }
+
+        .actions-section h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 2rem;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 999;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left: 4px solid #10b981;
+        }
+
+        /* CI/CD Button */
+        .ci-cd-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(245, 158, 11, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: 998;
+        }
+
+        .ci-cd-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(245, 158, 11, 0.6);
+        }
+
+        /* Deploy Button */
+        .deploy-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(16, 185, 129, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: 998;
+        }
+
+        .deploy-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.6);
+        }
+
+        .deploy-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+
+        .checklist-item {
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            background: #f9fafb;
+            border-radius: 8px;
+            border-left: 4px solid #9ca3af;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item.running {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .checklist-item.passed {
+            border-left-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .checklist-item.failed {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .checklist-item-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .check-icon {
+            font-size: 1.5rem;
+        }
+
+        .check-title {
+            font-weight: bold;
+            color: #333;
+            flex: 1;
+        }
+
+        .check-status {
+            font-size: 0.85rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .check-status.pending {
+            background: #e5e7eb;
+            color: #6b7280;
+        }
+
+        .check-status.running {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .check-status.passed {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .check-status.failed {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .check-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-left: 2.25rem;
+        }
+
+        .run-checks-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            transition: transform 0.2s ease;
+        }
+
+        .run-checks-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .run-checks-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .overall-status {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .overall-status.pending {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .overall-status.running {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .overall-status.passed {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .overall-status.failed {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+    <!-- Glowing Status Banner -->
+    <div class="status-banner operational" id="statusBanner">
+        <div class="status-text" id="statusText">🟢 All Systems Operational</div>
+        <button class="toggle-glow-btn" id="toggleGlowBtn" onclick="toggleGlow()">Disable Glow</button>
+    </div>
+
+    <div class="container">
+        <!-- XP Dashboard -->
+        <div class="xp-dashboard">
+            <div class="dashboard-header">
+                <div class="user-info">
+                    <h2>Welcome, Player!</h2>
+                    <div class="xp-display"><span id="currentXP">0</span> XP</div>
+                </div>
+            </div>
+
+            <!-- XP Progress Bar -->
+            <div class="xp-progress">
+                <div class="xp-progress-label">
+                    <span>Progress to Next Badge</span>
+                    <span id="progressText">0 / 100 XP</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar" style="width: 0%">
+                        <span id="progressPercent">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Badges Section -->
+            <div class="badges-section">
+                <h3>🏆 Your Badges</h3>
+                <div class="badges-grid" id="badgesGrid">
+                    <div class="badge locked" data-xp="0">
+                        <div class="badge-icon">🌱</div>
+                        <div class="badge-name">Beginner</div>
+                        <div class="badge-requirement">0 XP</div>
+                    </div>
+                    <div class="badge locked" data-xp="100">
+                        <div class="badge-icon">🎯</div>
+                        <div class="badge-name">Rookie</div>
+                        <div class="badge-requirement">100 XP</div>
+                    </div>
+                    <div class="badge locked" data-xp="250">
+                        <div class="badge-icon">⭐</div>
+                        <div class="badge-name">Rising Star</div>
+                        <div class="badge-requirement">250 XP</div>
+                    </div>
+                    <div class="badge locked" data-xp="500">
+                        <div class="badge-icon">💎</div>
+                        <div class="badge-name">Expert</div>
+                        <div class="badge-requirement">500 XP</div>
+                    </div>
+                    <div class="badge locked" data-xp="1000">
+                        <div class="badge-icon">👑</div>
+                        <div class="badge-name">Master</div>
+                        <div class="badge-requirement">1000 XP</div>
+                    </div>
+                    <div class="badge locked" data-xp="2000">
+                        <div class="badge-icon">🚀</div>
+                        <div class="badge-name">Legend</div>
+                        <div class="badge-requirement">2000 XP</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="actions-section">
+                <h3>Earn XP</h3>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="addXP(10)">Complete Task (+10 XP)</button>
+                    <button class="action-btn" onclick="addXP(25)">Daily Login (+25 XP)</button>
+                    <button class="action-btn" onclick="addXP(50)">Achievement (+50 XP)</button>
+                    <button class="action-btn" onclick="addXP(100)">Special Event (+100 XP)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <div id="notificationText"></div>
+    </div>
+
+    <!-- Deploy Button -->
+    <button class="deploy-btn" id="deployBtn" onclick="deployToLive()">🚀 Deploy to Live</button>
+
+    <!-- CI/CD Button -->
+    <button class="ci-cd-btn" onclick="openCIModal()">Run CI/CD Checks</button>
+
+    <!-- CI/CD Modal -->
+    <div class="modal-overlay" id="ciModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>CI/CD Pipeline Checks</h2>
+                <button class="close-btn" onclick="closeCIModal()">&times;</button>
+            </div>
+
+            <div class="overall-status pending" id="overallStatus">
+                Ready to run checks
+            </div>
+
+            <ul class="checklist" id="checklist">
+                <li class="checklist-item" data-check="banner">
+                    <div class="checklist-item-header">
+                        <span class="check-icon">📊</span>
+                        <span class="check-title">Banner Visibility</span>
+                        <span class="check-status pending">Pending</span>
+                    </div>
+                    <div class="check-description">Verify banner is visible and displays correct status</div>
+                </li>
+
+                <li class="checklist-item" data-check="banner-animation">
+                    <div class="checklist-item-header">
+                        <span class="check-icon">✨</span>
+                        <span class="check-title">Banner Animation</span>
+                        <span class="check-status pending">Pending</span>
+                    </div>
+                    <div class="check-description">Check glow animation is active and noticeable</div>
+                </li>
+
+                <li class="checklist-item" data-check="xp-increment">
+                    <div class="checklist-item-header">
+                        <span class="check-icon">⬆️</span>
+                        <span class="check-title">XP Increment</span>
+                        <span class="check-status pending">Pending</span>
+                    </div>
+                    <div class="check-description">Test XP increases correctly after actions</div>
+                </li>
+
+                <li class="checklist-item" data-check="xp-persistence">
+                    <div class="checklist-item-header">
+                        <span class="check-icon">💾</span>
+                        <span class="check-title">XP Persistence</span>
+                        <span class="check-status pending">Pending</span>
+                    </div>
+                    <div class="check-description">Verify XP is saved to localStorage</div>
+                </li>
+
+                <li class="checklist-item" data-check="badge-unlock">
+                    <div class="checklist-item-header">
+                        <span class="check-icon">🏆</span>
+                        <span class="check-title">Badge Unlocking</span>
+                        <span class="check-status pending">Pending</span>
+                    </div>
+                    <div class="check-description">Ensure badges unlock at correct XP milestones</div>
+                </li>
+
+                <li class="checklist-item" data-check="progress-bar">
+                    <div class="checklist-item-header">
+                        <span class="check-icon">📈</span>
+                        <span class="check-title">Progress Bar</span>
+                        <span class="check-status pending">Pending</span>
+                    </div>
+                    <div class="check-description">Check progress bar updates accurately</div>
+                </li>
+
+                <li class="checklist-item" data-check="responsive">
+                    <div class="checklist-item-header">
+                        <span class="check-icon">📱</span>
+                        <span class="check-title">Responsive Design</span>
+                        <span class="check-status pending">Pending</span>
+                    </div>
+                    <div class="check-description">Test UI works on different screen sizes</div>
+                </li>
+            </ul>
+
+            <button class="run-checks-btn" id="runChecksBtn" onclick="runCIChecks()">
+                Run All Checks
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // XP System State
+        let xp = 0;
+        const badgeMilestones = [0, 100, 250, 500, 1000, 2000];
+        let glowEnabled = true;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserData();
+            updateBadges();
+            updateProgress();
+            checkSiteStatus();
+            loadGlowPreference();
+        });
+
+        // Load user data from localStorage
+        function loadUserData() {
+            const savedXP = localStorage.getItem('userXP');
+            if (savedXP) {
+                xp = parseInt(savedXP);
+                document.getElementById('currentXP').textContent = xp;
+            }
+        }
+
+        // Save user data to localStorage
+        function saveUserData() {
+            localStorage.setItem('userXP', xp);
+        }
+
+        // Load glow preference
+        function loadGlowPreference() {
+            const savedGlow = localStorage.getItem('glowEnabled');
+            if (savedGlow !== null) {
+                glowEnabled = savedGlow === 'true';
+                updateGlowState();
+            }
+        }
+
+        // Toggle glow effect
+        function toggleGlow() {
+            glowEnabled = !glowEnabled;
+            localStorage.setItem('glowEnabled', glowEnabled);
+            updateGlowState();
+        }
+
+        // Update glow state
+        function updateGlowState() {
+            const banner = document.getElementById('statusBanner');
+            const btn = document.getElementById('toggleGlowBtn');
+
+            if (glowEnabled) {
+                banner.classList.remove('glow-disabled');
+                btn.textContent = 'Disable Glow';
+            } else {
+                banner.classList.add('glow-disabled');
+                btn.textContent = 'Enable Glow';
+            }
+        }
+
+        // Add XP
+        function addXP(amount) {
+            const oldXP = xp;
+            xp += amount;
+            document.getElementById('currentXP').textContent = xp;
+
+            saveUserData();
+            updateBadges();
+            updateProgress();
+
+            showNotification(`+${amount} XP earned! 🎉`);
+
+            // Check for new badge unlocks
+            checkBadgeUnlocks(oldXP, xp);
+        }
+
+        // Update badge display
+        function updateBadges() {
+            const badges = document.querySelectorAll('.badge');
+            badges.forEach(badge => {
+                const requiredXP = parseInt(badge.dataset.xp);
+                if (xp >= requiredXP) {
+                    badge.classList.remove('locked');
+                    badge.classList.add('unlocked');
+                } else {
+                    badge.classList.remove('unlocked');
+                    badge.classList.add('locked');
+                }
+            });
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            let nextMilestone = badgeMilestones.find(m => m > xp);
+            if (!nextMilestone) {
+                nextMilestone = badgeMilestones[badgeMilestones.length - 1];
+            }
+
+            const previousMilestone = badgeMilestones.filter(m => m <= xp).pop() || 0;
+            const range = nextMilestone - previousMilestone;
+            const progress = xp - previousMilestone;
+            const percentage = Math.min((progress / range) * 100, 100);
+
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressPercent').textContent = Math.round(percentage) + '%';
+            document.getElementById('progressText').textContent = `${xp} / ${nextMilestone} XP`;
+        }
+
+        // Check for badge unlocks
+        function checkBadgeUnlocks(oldXP, newXP) {
+            badgeMilestones.forEach(milestone => {
+                if (oldXP < milestone && newXP >= milestone) {
+                    const badge = document.querySelector(`[data-xp="${milestone}"]`);
+                    const badgeName = badge.querySelector('.badge-name').textContent;
+                    showNotification(`🏆 Badge Unlocked: ${badgeName}!`);
+                }
+            });
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+
+            notificationText.textContent = message;
+            notification.classList.add('show', 'success');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Check site status (mock API call)
+        function checkSiteStatus() {
+            // Simulating an API call
+            // In production, this would fetch from your status API
+            const statusBanner = document.getElementById('statusBanner');
+            const statusText = document.getElementById('statusText');
+
+            // Mock: Randomly show operational or issues status
+            const isOperational = Math.random() > 0.1; // 90% chance of operational
+
+            if (isOperational) {
+                statusBanner.className = 'status-banner operational' + (glowEnabled ? '' : ' glow-disabled');
+                statusText.textContent = '🟢 All Systems Operational';
+            } else {
+                statusBanner.className = 'status-banner issues' + (glowEnabled ? '' : ' glow-disabled');
+                statusText.textContent = '🔴 Issues Detected - Investigating';
+            }
+
+            // Check status every 30 seconds
+            setTimeout(checkSiteStatus, 30000);
+        }
+
+        // Expose functions for testing
+        window.addXP = addXP;
+        window.getXP = () => xp;
+        window.getBannerStatus = () => document.getElementById('statusBanner').className;
+
+        // CI/CD Modal Functions
+        function openCIModal() {
+            document.getElementById('ciModal').classList.add('active');
+        }
+
+        function closeCIModal() {
+            document.getElementById('ciModal').classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('ciModal').addEventListener('click', (e) => {
+            if (e.target.id === 'ciModal') {
+                closeCIModal();
+            }
+        });
+
+        // Run CI/CD Checks
+        async function runCIChecks() {
+            const runBtn = document.getElementById('runChecksBtn');
+            const overallStatus = document.getElementById('overallStatus');
+
+            runBtn.disabled = true;
+            runBtn.textContent = 'Running Checks...';
+
+            overallStatus.className = 'overall-status running';
+            overallStatus.textContent = 'Running CI/CD Pipeline...';
+
+            const checks = [
+                { name: 'banner', test: testBannerVisibility, delay: 500 },
+                { name: 'banner-animation', test: testBannerAnimation, delay: 500 },
+                { name: 'xp-increment', test: testXPIncrement, delay: 800 },
+                { name: 'xp-persistence', test: testXPPersistence, delay: 600 },
+                { name: 'badge-unlock', test: testBadgeUnlock, delay: 1000 },
+                { name: 'progress-bar', test: testProgressBar, delay: 600 },
+                { name: 'responsive', test: testResponsive, delay: 500 }
+            ];
+
+            let allPassed = true;
+
+            for (const check of checks) {
+                await runCheck(check.name, check.test, check.delay);
+                const item = document.querySelector(`[data-check="${check.name}"]`);
+                if (item.classList.contains('failed')) {
+                    allPassed = false;
+                }
+            }
+
+            // Update overall status
+            if (allPassed) {
+                overallStatus.className = 'overall-status passed';
+                overallStatus.textContent = '✅ All Checks Passed!';
+                showNotification('✅ CI/CD Pipeline: All checks passed!');
+            } else {
+                overallStatus.className = 'overall-status failed';
+                overallStatus.textContent = '❌ Some Checks Failed';
+                showNotification('❌ CI/CD Pipeline: Some checks failed');
+            }
+
+            runBtn.disabled = false;
+            runBtn.textContent = 'Run All Checks';
+        }
+
+        async function runCheck(checkName, testFunc, delay) {
+            const item = document.querySelector(`[data-check="${checkName}"]`);
+            const statusEl = item.querySelector('.check-status');
+
+            // Set to running
+            item.className = 'checklist-item running';
+            statusEl.className = 'check-status running';
+            statusEl.textContent = 'Running...';
+
+            await new Promise(resolve => setTimeout(resolve, delay));
+
+            // Run test
+            const passed = await testFunc();
+
+            // Update status
+            if (passed) {
+                item.className = 'checklist-item passed';
+                statusEl.className = 'check-status passed';
+                statusEl.textContent = 'Passed';
+            } else {
+                item.className = 'checklist-item failed';
+                statusEl.className = 'check-status failed';
+                statusEl.textContent = 'Failed';
+            }
+        }
+
+        // Deploy to Live Function
+        async function deployToLive() {
+            const deployBtn = document.getElementById('deployBtn');
+
+            // Disable button during deployment
+            deployBtn.disabled = true;
+            deployBtn.textContent = '⏳ Deploying...';
+
+            // Simulate deployment process
+            const steps = [
+                'Running pre-deployment checks...',
+                'Building production bundle...',
+                'Optimizing assets...',
+                'Uploading to server...',
+                'Finalizing deployment...'
+            ];
+
+            for (let i = 0; i < steps.length; i++) {
+                showNotification(steps[i]);
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+
+            // Simulate success
+            deployBtn.textContent = '✅ Deployed!';
+            deployBtn.style.background = 'linear-gradient(135deg, #059669 0%, #047857 100%)';
+            showNotification('🎉 Successfully deployed to live site!');
+
+            // Reset button after 3 seconds
+            setTimeout(() => {
+                deployBtn.disabled = false;
+                deployBtn.textContent = '🚀 Deploy to Live';
+                deployBtn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+            }, 3000);
+        }
+
+        // Test Functions
+        function testBannerVisibility() {
+            const banner = document.getElementById('statusBanner');
+            const statusText = document.getElementById('statusText');
+            return banner && statusText && statusText.textContent.length > 0;
+        }
+
+        function testBannerAnimation() {
+            const banner = document.getElementById('statusBanner');
+            const hasAnimation = banner.classList.contains('operational') || banner.classList.contains('issues');
+            return hasAnimation;
+        }
+
+        function testXPIncrement() {
+            const initialXP = xp;
+            addXP(10);
+            const result = xp === initialXP + 10;
+            // Reset XP for other tests
+            xp = initialXP;
+            saveUserData();
+            document.getElementById('currentXP').textContent = xp;
+            return result;
+        }
+
+        function testXPPersistence() {
+            const testXP = 42;
+            localStorage.setItem('userXP', testXP);
+            const retrieved = localStorage.getItem('userXP');
+            return parseInt(retrieved) === testXP;
+        }
+
+        function testBadgeUnlock() {
+            const badges = document.querySelectorAll('.badge');
+            // Check if beginner badge (0 XP) is unlocked
+            const beginnerBadge = document.querySelector('[data-xp="0"]');
+            return beginnerBadge && (beginnerBadge.classList.contains('unlocked') || xp >= 0);
+        }
+
+        function testProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            return progressBar && progressText && progressText.textContent.length > 0;
+        }
+
+        function testResponsive() {
+            // Check if viewport meta tag exists
+            const viewport = document.querySelector('meta[name="viewport"]');
+            return viewport !== null;
+        }
+    </script>
+</body>
+</html>

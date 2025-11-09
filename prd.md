@@ -1,47 +1,88 @@
-# Product Requirements Document: Sticker Click Website
+# Product Requirements Document (PRD): Gamified Site Status & XP System
 
-## Overview
-This project is for a simple interactive website. The main feature is a large white box (the "playground") where users can click and place stickers. Stickers should appear exactly at the click location and cycle through four different types in order. To avoid confusion, the white box should display instructions until the user clicks for the first time.
+## Purpose
+
+Build a fun, engaging web update featuring:
+- A glowing banner showing the live site’s current status
+- A gamified XP/Badge system for users
+- Automated CI tests that check if these features work correctly (XP increments and banner visibility)
+- Safe and fast deployment to the live site
 
 ## Goals
-- Provide an obvious interactive area for users (the white box).
-- Allow stickers to be placed at the locations where users click.
-- Ensure stickers cycle through 4 different images in order, looping back after the 4th.
-- Make it clear to the user what they should do by showing instructions.
 
-## User Stories
-- As a user, I want to see a visible white box so I know where to click.
-- As a user, I want to see clear instructions inside the box so I know what action to take.
-- As a user, I want to click anywhere inside the box and have a sticker appear exactly at my click position.
-- As a user, I want the stickers to change to the next type each time I click.
-- As a user, I want the stickers to loop back to the first type after the fourth.
+- Increase user engagement by providing real-time status and gamification (XP/Badges)
+- Ensure new features are reliable, visible, and error-free before reaching users
+- Streamline and automate test and deployment processes
 
-## Functional Requirements
-1. **White Box (Playground)**
-   - A large, bordered area should appear on the webpage.
-   - Inside the box, show the placeholder text: "Click anywhere to place a sticker!" in light gray.
-   - Instructions disappear after the first click.
+## Users and Stakeholders
 
-2. **Click-to-Place**
-   - When the user clicks, place a sticker at the exact (x, y) location.
-   - The first click should also remove the instructions.
+- End users: Website visitors who will see the glowing banner and participate in XP/Badge gamification
+- Developers: Building, testing, and deploying the features
+- Product/QA: Setting acceptance standards and review
 
-3. **Sticker Types**
-   - There are 4 sticker images (e.g., 🐱, 🍕, 🚀, 🌸).
-   - Stickers appear in a cycling order: 1 → 2 → 3 → 4 → 1 → …
+## Features
 
-4. **Repeat Behavior**
-   - After the fourth sticker, the cycle restarts.
+### 1. Glowing Status Banner
+
+- Clearly visible component at the top of each page
+- Shows live status of the site (e.g. “Operational”, “Issues Detected”)
+- Has a glowing animated effect to catch attention
+- Updates status dynamically if possible (via backend API or config)
+- Accessible on all supported devices
+
+### 2. XP/Badge System
+
+- Tracks user actions and awards XP for predefined triggers (e.g., logging in, completing a task)
+- Shows XP progress on user profile/dashboard
+- Badges unlocked at set XP milestones (e.g., 100 XP = “Rookie”, 500 XP = “Expert”)
+- Badge and XP count shown visually and updated instantly
+
+### 3. Continuous Integration (CI) Tests
+
+- Automated test suite to confirm:
+  - XP correctly increments after user actions
+  - The glowing banner is rendered and visible with correct status text
+- Tests to run on each pull request and before deployment
+
+### 4. Deployment
+
+- CI/CD pipeline to deploy code securely and automatically to the live site after passing tests
+- Rollback plan for quick recovery from deployment errors
 
 ## Acceptance Criteria
-- A clear white box is visible when the user loads the webpage.
-- The white box displays instructions: "Click anywhere to place a sticker!" before the first click.
-- Clicking inside the box removes the instructions and places sticker type 1 at the clicked location.
-- Each new click places the next sticker type.
-- After the fourth click, the cycle restarts from the first sticker.
-- Stickers always appear at the exact spot of the click within the box.
 
-## Definition of Done
-- Users can interact with a white box by clicking on it.
-- Stickers appear on each click and cycle through 4 types.
-- Users understand the interaction immediately because of the visible instructions.
+| Feature               | Acceptance Tests                                      |
+|-----------------------|------------------------------------------------------|
+| Banner visibility     | Banner always shows on all pages, correct status     |
+| Banner appearance     | Animation and color glow easily noticeable           |
+| XP increment          | XP increases by the right amount after each action   |
+| Badge unlocking       | Badges unlock exactly at milestone XP values         |
+| Tests on CI           | All above checks must pass in CI pipeline            |
+| Deployment            | Success message after deploy; site live with features|
+
+## Milestones & Timeline
+
+1. Design wireframes and UX of banner, XP, and badges
+2. Implement glowing banner
+3. Build backend and frontend for XP/Badge logic
+4. Configure CI tests to check XP and banner
+5. Deploy to staging → QA check → Deploy live
+
+## Assumptions
+
+- Site supports persistent user login (for tracking XP)
+- Banner status can be pulled from a simple API
+- CI/CD pipeline is already set up (or can be set up quickly)
+
+## Out of Scope
+
+- Banner customization by users (non-admins)
+- Complex XP formulas or in-depth badge customization
+- Mobile push notifications
+
+## What You Probably Want
+
+- Something engaging, easy to use, and always working
+- Features that don’t break existing site or annoy users
+- XP/badges that are simple yet rewarding to beginners and returning users
+- Automated testing and deployment for peace of mind
